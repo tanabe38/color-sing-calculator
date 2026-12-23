@@ -4,49 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Color Sing スコア計算</title>
-<style>
-  :root {
-    --bg: #f6f5fb; --card: #fff; --text: #22212b; --muted: #6b6878;
-    --accent: #7a4fd6; --accent-soft: #efe8fd; --ok: #1f8a5b; --line: #e3e0ee;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #16151c; --card: #22202b; --text: #eceaf3; --muted: #a29fb0;
-      --accent: #b394ff; --accent-soft: #2e2840; --ok: #5fd39c; --line: #35323f; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.6; }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
-  .lead { color: var(--muted); font-size: .9rem; margin: 0 0 16px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-  h2 { font-size: 1.05rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-  h2 .num { background: var(--accent); color: #fff; border-radius: 50%; width: 24px; height: 24px;
-    display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; }
-  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
-  input { width: 100%; font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; }
-  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .field { margin-bottom: 12px; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
-  td.step { font-weight: 700; color: var(--accent); white-space: nowrap; width: 3em; }
-  td input { padding: 8px; }
-  .res { font-weight: 700; font-size: .95rem; margin-top: 4px; white-space: nowrap; }
-  .res small { color: var(--muted); font-weight: 400; font-size: .75rem; display: block; }
-  .res.ok { color: var(--ok); }
-  .event-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .event-row:last-child { border-bottom: none; }
-  .btn { border: none; border-radius: 10px; padding: 9px 14px; font-size: .9rem; cursor: pointer; }
-  .btn-add { background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-top: 8px; }
-  .btn-del { background: transparent; color: var(--muted); font-size: 1.1rem; padding: 8px 10px; }
-  details { font-size: .85rem; color: var(--muted); }
-  details summary { cursor: pointer; }
-  .note { font-size: .8rem; color: var(--muted); margin: 10px 0 0; }
-  a { color: var(--accent); }
-</style>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
 <main>
@@ -97,93 +56,23 @@
   </section>
 </main>
 
-<script>
-const KEY = "colorsing-score-v1";
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString("ja-JP");
+<template id="step-row-template">
+  <tr>
+    <td class="step"></td>
+    <td><input type="number" inputmode="numeric" min="0" data-key="v"><div class="res" data-key="v"></div></td>
+    <td><input type="number" inputmode="numeric" min="0" data-key="f"><div class="res" data-key="f"></div></td>
+  </tr>
+</template>
 
-const state = Object.assign({
-  mult: 3.5, bonus: 0, cur: "",
-  steps: [{ v: "", f: "" }, { v: "", f: "" }, { v: "", f: "" }],
-  evcur: "", targets: [""]
-}, JSON.parse(localStorage.getItem(KEY) || "{}"));
-
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
-const num = v => (v === "" || v == null || isNaN(Number(v))) ? null : Number(v);
-
-function rate() {
-  const m = num(state.mult), b = num(state.bonus) || 0;
-  return m && m > 0 ? m * (1 + b / 100) : null;
-}
-
-function resultHTML(current, target) {
-  const r = rate();
-  if (current === null || target === null || !r) return '<div class="res"><small>—</small></div>';
-  const diff = target - current;
-  if (diff <= 0) return '<div class="res ok">達成済み</div>';
-  const coins = Math.ceil(diff / r);
-  return `<div class="res">${fmt(coins)} コイン<small>あと ${fmt(diff)}</small></div>`;
-}
-
-function renderSteps() {
-  const tb = $("steps");
-  tb.innerHTML = "";
-  state.steps.forEach((s, i) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td class="step">+${i + 1}</td>
-      <td><input type="number" inputmode="numeric" min="0" data-i="${i}" data-k="v" value="${s.v}"><div id="rv${i}"></div></td>
-      <td><input type="number" inputmode="numeric" min="0" data-i="${i}" data-k="f" value="${s.f}"><div id="rf${i}"></div></td>`;
-    tb.appendChild(tr);
-  });
-  tb.querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => {
-    state.steps[e.target.dataset.i][e.target.dataset.k] = e.target.value;
-    update();
-  }));
-}
-
-function renderTargets() {
-  const box = $("evtargets");
-  box.innerHTML = "";
-  state.targets.forEach((t, i) => {
-    const row = document.createElement("div");
-    row.className = "event-row";
-    row.innerHTML = `<div><label>達成値 ${i + 1}</label>
-        <input type="number" inputmode="numeric" min="0" data-i="${i}" value="${t}" placeholder="例: 100000">
-        <div id="re${i}"></div></div>
-      <button class="btn btn-del" type="button" data-i="${i}" aria-label="削除">✕</button>`;
-    box.appendChild(row);
-  });
-  box.querySelectorAll("input").forEach(inp => inp.addEventListener("input", e => {
-    state.targets[e.target.dataset.i] = e.target.value;
-    update();
-  }));
-  box.querySelectorAll(".btn-del").forEach(b => b.addEventListener("click", e => {
-    state.targets.splice(Number(e.currentTarget.dataset.i), 1);
-    if (!state.targets.length) state.targets.push("");
-    renderTargets(); update();
-  }));
-}
-
-function update() {
-  const cur = num(state.cur);
-  state.steps.forEach((s, i) => {
-    $("rv" + i).innerHTML = resultHTML(cur, num(s.v));
-    $("rf" + i).innerHTML = resultHTML(cur, num(s.f));
-  });
-  const ev = num(state.evcur);
-  state.targets.forEach((t, i) => { $("re" + i).innerHTML = resultHTML(ev, num(t)); });
-  save();
-}
-
-["mult", "bonus", "cur", "evcur"].forEach(id => {
-  $(id).value = state[id];
-  $(id).addEventListener("input", e => { state[id] = e.target.value; update(); });
-});
-$("addTarget").addEventListener("click", () => { state.targets.push(""); renderTargets(); update(); });
-
-renderSteps();
-renderTargets();
-update();
-</script>
+<template id="target-row-template">
+  <div class="event-row">
+    <div>
+      <label></label>
+      <input type="number" inputmode="numeric" min="0" placeholder="例: 100000">
+      <div class="res"></div>
+    </div>
+    <button class="btn btn-del" type="button">✕</button>
+  </div>
+</template>
 </body>
 </html>
