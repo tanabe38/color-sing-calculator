@@ -3,7 +3,7 @@
 
 配信アプリ Color Sing（カラシン）で、目標スコアまでに必要なコイン数の目安を計算するWebページです。
 
-**公開ページ:** https://tanabe38.github.io/color-sing-calculator/
+**公開ページ:** https://color-sing.tanabe38.com/
 
 ## 使い方
 
