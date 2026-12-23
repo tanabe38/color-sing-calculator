@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Color Sing スコア計算</title>
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<!-- バージョンを上げるときは、?v= とページ下部の表示（footer）を同じ値にする。
+     ?v= はブラウザに古い style.css・app.js が残らないようにするため。 -->
+<link rel="stylesheet" href="style.css?v=1.0.1">
+<script src="app.js?v=1.0.1" defer></script>
 </head>
 <body>
 <main>
@@ -54,6 +56,8 @@
     <div id="evtargets"></div>
     <button class="btn btn-add" id="addTarget" type="button">＋ 達成値を追加</button>
   </section>
+
+  <footer>v1.0.1</footer>
 </main>
 
 <template id="step-row-template">

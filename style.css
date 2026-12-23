@@ -39,3 +39,4 @@ details { font-size: .85rem; color: var(--muted); }
 details summary { cursor: pointer; }
 .note { font-size: .8rem; color: var(--muted); margin: 10px 0 0; }
 a { color: var(--accent); }
+footer { text-align: center; font-size: .75rem; color: var(--muted); margin-top: 8px; }
