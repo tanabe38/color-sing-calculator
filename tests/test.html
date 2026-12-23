@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>テスト - Color Sing スコア計算</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; line-height: 1.5; }
+  .pass { color: #1f8a5b; } .fail { color: #c2334a; font-weight: 700; }
+  iframe { width: 480px; height: 400px; border: 1px solid #ccc; }
+  #result { display: none; }
+</style>
+<script src="test.js" defer></script>
+</head>
+<body>
+<h1>テスト</h1>
+<p>ページ（../index.html）を下の枠の中で開いて、計算と画面の動きを確かめます。
+テスト中はこのブラウザの保存データを一時的に書き換え、終わったら元に戻します。</p>
+<p id="summary">実行中…</p>
+<ol id="list"></ol>
+<iframe id="frame" title="テスト対象のページ"></iframe>
+<!-- tests/run.js はこの中の JSON を読み取る -->
+<pre id="result"></pre>
+</body>
+</html>

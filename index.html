@@ -6,8 +6,8 @@
 <title>Color Sing スコア計算</title>
 <!-- バージョンを上げるときは、?v= とページ下部の表示（footer）を同じ値にする。
      ?v= はブラウザに古い style.css・app.js が残らないようにするため。 -->
-<link rel="stylesheet" href="style.css?v=1.0.1">
-<script src="app.js?v=1.0.1" defer></script>
+<link rel="stylesheet" href="style.css?v=1.1.0">
+<script src="app.js?v=1.1.0" defer></script>
 </head>
 <body>
 <main>
@@ -19,13 +19,26 @@
     <div class="grid2">
       <div class="field">
         <label for="mult">スコア倍率（1コインあたり）</label>
-        <input id="mult" type="number" inputmode="decimal" step="0.01" min="0.01" value="3.5">
+        <input id="mult" type="number" inputmode="decimal" step="0.01" min="0.01" value="3.5" aria-describedby="mult-error">
+        <p class="field-error" id="mult-error" hidden></p>
       </div>
       <div class="field">
         <label for="bonus">推しボーナス（%）</label>
-        <input id="bonus" type="number" inputmode="decimal" step="0.1" min="0" value="0">
+        <input id="bonus" type="number" inputmode="decimal" step="0.1" min="0" value="0" aria-describedby="bonus-error">
+        <p class="field-error" id="bonus-error" hidden></p>
       </div>
     </div>
+    <details class="calib">
+      <summary>実測から倍率を求める</summary>
+      <p class="note">実際に投げたコイン数と、そのとき上がったスコアを入れると、倍率を計算します。記録が複数あるときは合計から計算します。
+      推しボーナスは上の設定値で計算するので、記録したときと同じ値にしてください。</p>
+      <div id="records"></div>
+      <button class="btn btn-add" id="addRecord" type="button">＋ 記録を追加</button>
+      <div class="calib-result">
+        <div class="res" id="calib-result" aria-live="polite"></div>
+        <button class="btn btn-use" id="useCalib" type="button">この倍率を使う</button>
+      </div>
+    </details>
     <details>
       <summary>計算式について</summary>
       <p>必要コイン数 ＝（目標スコア − 現在スコア）÷（倍率 ×（1 + 推しボーナス））を切り上げた値です。<br>
@@ -38,7 +51,8 @@
     <h2><span class="num">1</span>現在スコアから計算</h2>
     <div class="field">
       <label for="cur">現在のスコア</label>
-      <input id="cur" type="number" inputmode="numeric" min="0" placeholder="例: 12000">
+      <input id="cur" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 12000" aria-describedby="cur-error">
+      <p class="field-error" id="cur-error" hidden></p>
     </div>
     <table>
       <thead><tr><th></th><th>変動値</th><th>確定値</th></tr></thead>
@@ -51,31 +65,49 @@
     <h2><span class="num">2</span>イベントスコアから計算</h2>
     <div class="field">
       <label for="evcur">現在のイベントスコア</label>
-      <input id="evcur" type="number" inputmode="numeric" min="0" placeholder="例: 50000">
+      <input id="evcur" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 50000" aria-describedby="evcur-error">
+      <p class="field-error" id="evcur-error" hidden></p>
     </div>
     <div id="evtargets"></div>
     <button class="btn btn-add" id="addTarget" type="button">＋ 達成値を追加</button>
   </section>
 
-  <footer>v1.0.1</footer>
+  <footer>v1.1.0</footer>
 </main>
 
 <template id="step-row-template">
   <tr>
     <td class="step"></td>
-    <td><input type="number" inputmode="numeric" min="0" data-key="v"><div class="res" data-key="v"></div></td>
-    <td><input type="number" inputmode="numeric" min="0" data-key="f"><div class="res" data-key="f"></div></td>
+    <td><input type="number" inputmode="numeric" min="0" step="1" data-key="v"><div class="res" data-key="v"></div></td>
+    <td><input type="number" inputmode="numeric" min="0" step="1" data-key="f"><div class="res" data-key="f"></div></td>
   </tr>
 </template>
 
 <template id="target-row-template">
-  <div class="event-row">
+  <div class="list-row">
     <div>
       <label></label>
-      <input type="number" inputmode="numeric" min="0" placeholder="例: 100000">
+      <input type="number" inputmode="numeric" min="0" step="1" placeholder="例: 100000">
       <div class="res"></div>
     </div>
     <button class="btn btn-del" type="button">✕</button>
+  </div>
+</template>
+
+<template id="record-row-template">
+  <div class="list-row">
+    <div class="grid2">
+      <div>
+        <label>コイン数</label>
+        <input type="number" inputmode="numeric" min="1" step="1" placeholder="例: 350" data-key="coins">
+      </div>
+      <div>
+        <label>上がったスコア</label>
+        <input type="number" inputmode="numeric" min="0" step="1" placeholder="例: 1400" data-key="score">
+      </div>
+    </div>
+    <button class="btn btn-del" type="button">✕</button>
+    <p class="field-error" hidden></p>
   </div>
 </template>
 </body>
